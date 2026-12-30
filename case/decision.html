@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>首页换成酒店，平台能多收多少钱？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:#191f1b;font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{margin:0 auto;width:min(100%,1110px);padding:38px 42px 75px}header{display:flex;align-items:center;gap:18px;color:#4d6459;font-size:14px}
+header b{margin-right:auto}button{cursor:pointer;border:1px solid #d3dbd3;padding:6px 14px;border-radius:6px;background:white;color:#164932;font:inherit}
+button:hover,button[aria-pressed=true]{background:#e4f3e9}h1{font-size:clamp(25px,4vw,36px);line-height:1.4;letter-spacing:-.03em;margin:.46em 0;border-bottom:3px solid #141a15;padding-bottom:15px}p{margin:10px 0}section{display:grid;grid-template-columns:43fr 57fr;gap:46px;margin:27px 0}
+label{display:block;margin-bottom:17px}label>span{display:flex;align-items:baseline;gap:10px}output,td{font-variant-numeric:tabular-nums}
+output{margin-left:auto;font-weight:650;white-space:nowrap;font-size:20px}input{display:block;width:100%;accent-color:#177b57;cursor:pointer;height:24px;margin:8px 0}
+h2{font-size:20px;margin:0 0 10px}aside{padding:23px 27px 17px;background:#f2f6f3;align-self:start;border-top:3px solid #177b57}
+small{font-size:14px;color:#53605b;line-height:1.65;display:block}#result{margin:4px 0;font-weight:720;font-size:clamp(26px,4vw,40px);line-height:1.4;letter-spacing:-.03em}#result[data-sign=loss],.loss{color:#ae251e}#result[data-sign=gain],.pos{color:#146746}
+table{border-spacing:0;width:100%;margin-top:12px}th,td{padding:8px 2px;border-bottom:1px solid #d5ded7;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead th{font-size:14px;color:#47584d}td{font-weight:600}th{font-weight:450}
+#ruler{position:relative;height:12px;margin:15px 0 3px;background:linear-gradient(to right,#177b57 36%,#feb5a6 36%);border-radius:3px}#current{position:absolute;top:-6px;height:24px;width:4px;border-radius:2px;background:#151918;box-shadow:0 0 0 1px white;transform:translateX(-50%)}.legend{display:flex;justify-content:space-between;font-size:13px;color:#4e5d55}.scenario{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;font-size:14px}
+footer{border-top:1px solid #cfd6d2;padding-top:13px;margin-top:24px;color:#48554d;font-size:14px}details{padding:15px 0}summary{cursor:pointer;color:#176649}#extra{font-size:17px}a{color:#176649}
+@media(max-width:820px){main{padding:22px 18px 60px}section{grid-template-columns:1fr;gap:16px;margin-top:17px}aside{padding:15px 14px}table{font-size:14px}input{margin:3px 0}output{font-size:18px}label{margin-bottom:11px}header{gap:8px}.scenario button{padding:6px 9px}}
+@media(max-width:360px){body{font-size:14px}td,th{font-size:12px}main{padding-inline:12px}}
+</style>
+<main><header><b>虚构出行平台　/　情景测算</b><button id="reset">恢复示例</button></header>
+<h1>首页换成酒店，平台能多收多少钱？</h1>
+<p>假设车票的成交损失已经扣除了其他入口补回的订单。酒店则先看首页多卖了多少，再扣掉原本就会从其他入口成交的部分。</p>
+<section><div>
+<label><span>全平台车票少卖了<output id="v0"></output></span><input id="tickets" min="0" max="300" step="5" value="100" type="range"></label>
+<label><span>首页酒店多卖了<output id="v1"></output></span><input id="rooms" min="0" max="100" step="1" value="30" type="range"></label>
+<label><span>其中原本就会在平台成交的比例<output id="v2"></output></span><input id="from" min="0" max="100" step="1" value="40" type="range"></label>
+<small>试着改动最后一个比例，看看收入什么时候刚好持平。</small>
+<div class="scenario"><button data-p="0">全是新增</button><button data-p="36">36%</button><button data-p="40">40%</button><button data-p="100">全从别处转来</button></div>
+<details><summary>修改两项业务的服务费率</summary>
+<label><span>车票费率<output id="v3"></output></span><input id="trTrain" type="range" min="0" max="8" step=".05" value="2.4"></label>
+<label><span>酒店费率<output id="v4"></output></span><input id="trHotel" type="range" min=".5" max="25" step=".05" value="12.5"></label>
+<small>这两个费率只适用于假设中的新增、减少部分。原有收入保持不变。</small>
+</details>
+</div>
+<aside aria-live="polite"><small>全平台服务费收入变化</small><div id="result"></div><p id="calc"></p>
+<table><thead><tr><th>全平台</th><th>调整前</th><th>调整后</th></tr></thead><tbody>
+<tr><th>成交额，万元</th><td>13,000</td><td id="gmv"></td></tr>
+<tr><th>收入，万元</th><td>858</td><td id="rev"></td></tr>
+<tr><th>TR</th><td>6.60%</td><td id="tr"></td></tr></tbody></table>
+<p id="extra"></p></aside></section>
+<h2 id="title"></h2>
+<div id="ruler" aria-hidden="true"><span id="current"></span></div><div class="legend"><span>0%　全部新增</span><span>100%　全从其他入口转来</span></div>
+<p id="why"></p>
+<footer><strong>试算边界</strong>　平台原有金额取案例第 5 至 8 周合计，门票收入不变。这里只算服务费，未计额外补贴、履约成本和跨业务连带影响。比例是假设。要知道改版有没有用，需要比较随机分组后的全平台结果。</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),put=(id,s)=>$('#'+id).textContent=s;
+const inputs=[...document.querySelectorAll('input')], defaults=inputs.map(x=>x.value);
+const fmt=(v,p=2)=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:p}).format(v);
+function run(){
+const [lost,home,p,train,hotel]=inputs.map(x=>Number(x.value));
+const keep=home*(100-p)/100, loss=lost*train*100, gain=keep*hotel*100;
+const delta=Math.round((gain-loss)*100)/100, now=858+delta/10000, total=13000+keep-lost;
+const need=lost*train/hotel, thresh=home>0?100*(1-need/home):0;
+const rate=100*now/total;
+[lost+' 万元',home+' 万元',p+'%',train.toFixed(2)+'%',hotel.toFixed(2)+'%'].forEach((s,i)=>put('v'+i,s));
+$('#result').dataset.sign=delta<0?'loss':delta>0?'gain':'flat';
+put('result',delta===0?'收入持平':(delta<0?'少收 ':'多收 ')+fmt(Math.abs(delta))+' 元');
+put('calc','全平台酒店净增成交 '+fmt(keep)+' 万元，多收 '+fmt(gain)+' 元。车票少收 '+fmt(loss)+' 元。');
+put('gmv',fmt(total));put('rev',fmt(now,6));put('tr',rate.toFixed(2)+'%');
+const rounded=Number(rate.toFixed(2));
+put('extra',rounded>6.6&&delta<0?'TR 上升了，实际收到的钱却更少。':rounded<6.6&&delta>0?'TR 下降了，实际收到的钱却更多。':'全平台服务费率按调整后的总收入和总成交额重算。');
+let floor=Math.max(0,Math.min(100,thresh));
+if(home===0&&lost*train===0)floor=100;
+$('#ruler').style.background='linear-gradient(to right,#177b57 '+floor+'%,#feb5a6 '+floor+'%)';
+$('#current').style.left=p+'%';
+const green='绿色区间内，平台收入增加。粉色区间内，收入减少。黑线标出当前假设。';
+put('title',need>0?'要补回车票损失，酒店需净增成交 '+fmt(need,4)+' 万元':'没有车票收入损失要补');
+put('why',home===0?(loss?'首页没有新增酒店成交，无法抵消这笔损失。':'两项收入都没有变化。'):need>home+1e-9?'即使首页的订单全部是新增，也补不回车票少收的服务费。':Math.abs(need-home)<1e-9?'只有全部是新增成交，服务费才刚好持平。':need===0?'只要还有真正新增的酒店成交，平台就会多收服务费。':'原本就会成交的比例约为 '+fmt(thresh)+'% 时，服务费刚好持平。'+green);
+for(let b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',Number(b.dataset.p)===p)
+}
+for(let x of inputs)x.oninput=run;for(let b of document.querySelectorAll('[data-p]'))b.onclick=()=>{$('#from').value=b.dataset.p;run()};
+$('#reset').onclick=()=>{inputs.forEach((x,i)=>x.value=defaults[i]);run()};run();
+</script></html>

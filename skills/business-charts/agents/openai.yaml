@@ -1,0 +1,4 @@
+interface:
+  display_name: "经营分析画图"
+  short_description: "核对收入和成交额，拆开费率变化，按业务问题选择图型并复算"
+  default_prompt: "请用 $business-charts 核对我的底表，判断哪项业务值得追查，给出有依据的图和会改变建议的条件。"

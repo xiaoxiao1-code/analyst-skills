@@ -1,0 +1,4 @@
+interface:
+  display_name: "经营分析写作"
+  short_description: "检查收入、份额和归因证据，保留作者口吻，逐句给出可采用的改法"
+  default_prompt: "请用 $analysis-writing 核对这份稿件的证据，给我原句和改法，标出什么新信息会改变建议。"
