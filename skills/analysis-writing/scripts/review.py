@@ -40,6 +40,14 @@ RATE = re.compile(r"费率|占比|转化率|渗透率|毛利率|点击率|份额
 SPACE = re.compile(rf"(?:{CJK}[a-zA-Z0-9]|[a-zA-Z0-9%％]{CJK})")
 PUNC = re.compile(rf"(?:{CJK}[\.,:;?!()]|[\.,:;?!()]{CJK}|[，。！？；、]{{2,}})")
 REPEAT = re.compile(r"([\u3400-\u9fff]{2,9})\1|([的了是我在他它们有和与就到把也])\2")
+LIST_PREFIX = re.compile(r"^\s*(?:[-+*•·]|\d+[.)])\s+")
+LONG_LEAD_COND = re.compile(
+    r"(?:^|[。！？\n]\s*|[:：]\s*)(?:在[^，。！？；\n]{12,}(?:下|中|时)|(?:基于|结合|考虑到)[^，。！？；\n]{12,})，"
+)
+
+
+def _cjk_width(text: str) -> float:
+    return sum(1.0 if re.match(CJK, ch) or "\u3000" <= ch <= "\u303f" or "\uff00" <= ch <= "\uffef" else 0.5 for ch in text if not ch.isspace())
 
 
 @dataclass(frozen=True)
@@ -49,11 +57,11 @@ class Finding:
     text: str
 
 
-def prose(raw):
-    """保留行号。忽略 Markdown 围栏、行内代码和链接地址。保留可见的链接标题。"""
+def _iter_lines(raw):
+    """保留行号和是否为列表项。忽略 Markdown 围栏、行内代码和链接地址。"""
     fence = None
-    for no, line in enumerate(raw.splitlines(), 1):
-        m = re.match(r"^\s*(`{3,}|~{3,})", line)
+    for no, raw_line in enumerate(raw.splitlines(), 1):
+        m = re.match(r"^\s*(`{3,}|~{3,})", raw_line)
         if m:
             marker = m[1]
             if not fence:
@@ -63,19 +71,35 @@ def prose(raw):
             continue
         if fence:
             continue
-        line = URL.sub(" ", CODE.sub(" ", LINK.sub(r"\1", line)))
-        line = re.sub(r"^\s*(?:(?:#{1,6}|[-+*>]|\d+[.)])\s+)+", "", line)
+        is_list = bool(LIST_PREFIX.match(raw_line))
+        line = URL.sub(" ", CODE.sub(" ", LINK.sub(r"\1", raw_line)))
+        line = re.sub(r"^\s*(?:(?:#{1,6}|[-+*•·>]|\d+[.)])\s+)+", "", line)
         line = line.replace("**", "").replace("__", "")
         if line.strip():
-            yield no, line.strip()
+            yield no, line.strip(), is_list
+
+
+def prose(raw):
+    """保留行号。忽略 Markdown 围栏、行内代码和链接地址。保留可见的链接标题。"""
+    for no, line, _ in _iter_lines(raw):
+        yield no, line
 
 
 def review(raw):
-    for n, line in prose(raw):
+    for n, line, is_list in _iter_lines(raw):
         for pattern, note in TERMS.items():
             found = list(dict.fromkeys(re.findall(pattern, line)))
             if found:
                 yield Finding("措辞", n, "、".join(found) + "。 " + note)
+        if is_list:
+            w = _cjk_width(line)
+            sent_cnt = line.count("。")
+            if (sent_cnt >= 2 and w >= 65) or w > 90:
+                yield Finding("列表", n, f"单条列表约 {w:.0f} 字宽、含 {sent_cnt} 个句号，拆成「一行加粗结论 + 1～2 条缩进短子点」，短条目末尾可不打句号。")
+            if "——" in line and w >= 45:
+                yield Finding("破折号", n, "列表内用破折号把总述和多层细节粘成一句，改成「加粗结论 + 缩进子点」。")
+        if m := LONG_LEAD_COND.search(line):
+            yield Finding("语序", n, "前置条件过长（「" + m[0].strip()[:24] + "…」），先把结果和数字提前，再用分号后置假设。")
         for chunk in re.split(r"[。！？；]", line):
             if RATE.search(chunk) and CHANGE.search(chunk):
                 yield Finding("单位", n, CHANGE.search(chunk)[0] + "。核对相对变幅与百分点。")

@@ -56,6 +56,20 @@ class WritingTest(unittest.TestCase):
         hints={i.kind for i in review("我我觉得AI很有趣,同事也是。")}
         self.assertTrue({"重复","空格","标点"}.issubset(hints))
 
+    def test_fake_list_dash_and_lead_condition(self):
+        bad=(
+            "- **收入走势**：2 月启动测试后 9 个月内收入快速增至年底超 30 亿美元，月活广告主突破 10 万。"
+            "在广告展示占比升至 15%、平均出广条数 1.5 的乐观假设下，次年底有望接近 100 亿美元。\n"
+            "- **产品迭代**：全年优先补齐基础商业化架构——后台支持 60 秒建计划、基础定向、自动出价，以及第三方归因数据回传。\n"
+        )
+        hints={i.kind for i in review(bad)}
+        self.assertTrue({"列表","语序","破折号"}.issubset(hints))
+        good=(
+            "**收入快速增长，年底年化经常性收入（ARR）超 30 亿美元**\n"
+            "- 次年底 ARR 有望接近 100 亿美元，约占全球市场（不含中国和印度）的 1.0%\n"
+        )
+        self.assertFalse({i.kind for i in review(good)}&{"列表","语序","破折号","标点"})
+
     def test_cli_retains_original(self):
         with tempfile.TemporaryDirectory() as tmp:
             a,b=Path(tmp)/"a.md",Path(tmp)/"b.md"

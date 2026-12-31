@@ -1,8 +1,22 @@
-# 拿自己的数试一次
+# 本地安装与运行指南
 
-想先看效果，可以直接读[首页改版的完整案例](README.md)和[一页汇报](case/brief.md)。把项目下载到本地，双击打开 [decision.html](case/decision.html)，可以拖动几个假设，看平台收入与平均费率怎样变化。页面自己算，不发送数据。
+想先看成品效果，直接打开 [README.md](README.md)（含 Meta 公开财报 4 张成品图与写作去 AI 味对照）。经分决策练习案例在 `case/`，下载仓库后双击 [case/decision.html](case/decision.html) 可在浏览器里拖动假设试算，纯本地运行不发数据。
 
-## 一、让助手按规范做一份分析
+## 一、复画 Meta 公开财报四张图
+
+绘图依赖 Matplotlib、NumPy 与 Pillow，需要本机中文字体（建议思源黑体常规、中等、粗体；未装到系统时在命令后加 `--font-dir 字体目录`）。字体不随项目分发。
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 examples/meta/meta_charts.py
+python3 examples/meta/meta_product_slide.py
+```
+
+默认输出 4 张 3,360 × 1,860 像素（300 DPI）PNG 到 `examples/meta/figures/`。完整口径与来源说明见 [examples/meta/README.md](examples/meta/README.md)。
+
+## 二、让助手按规范做一份分析
 
 两个文件夹都能单独使用。保留各自的 `SKILL.md`、`references` 和 `scripts` 放在一起。支持本地 Skill 的工具可以将相应文件夹放到其技能目录。也可以直接让助手读取其中的说明文件。
 
@@ -11,7 +25,7 @@
 
 给助手一条具体任务。例如「我下周要决定是否调换首页位置。先读画图规范，按最近八周的两张表定位异常，画能决定下一步查什么的图。再按写作规范把建议写成一页。不要动原始文件。若还不能作决定，写出缺的证据。」
 
-## 二、复算
+## 三、经分案例复算
 
 以下操作从本项目根目录开始。使用 Python 3.10 或更高版本。算账和审稿只用标准库。输出文件和目录都使用新名字，重复运行时请改名。
 
@@ -23,7 +37,7 @@ python3 skills/business-charts/scripts/decompose.py case/business.csv case/total
 
 将 `--weeks 5 8` 改成 `--weeks 8 8`，去掉 `--out split.csv`，可以只看第 8 周，收入应减少 2.47 万元。两次范围有重叠，不要相加。
 
-## 三、复画五张图
+## 四、复画经分案例五张图
 
 绘图使用 Matplotlib，需要系统有中文字体。建议使用思源黑体简体中文的常规、中等和粗体字重。没有安装到系统时，可在绘图命令末尾加 `--font-dir 字体所在目录`。字体不随项目分发。
 
@@ -38,7 +52,7 @@ python3 skills/business-charts/scripts/plot.py case/business.csv case/totals.csv
 
 每张图为 2,240 × 1,240 像素。输出前检查标签是否重合、文字有无超出画布。字体不同会影响结果，还要检查文字与折线是否相碰、读者能否看清楚。
 
-## 四、换成自己的数据
+## 五、换成自己的数据
 
 把两张表放在自己有权处理数据的本地目录，运行时替换两个文件路径。发布项目时不要包含这个目录。数据必须是同一批结算订单，两期周次一一对应。需要看同比时，基期必须是去年相应周。
 
@@ -68,7 +82,7 @@ python3 skills/business-charts/scripts/plot.py case/business.csv case/totals.csv
 
 这次车票在全平台少卖 100 万元，首页酒店多卖 30 万元，其中 20% 是原本会从别处成交的订单。酒店净增 24 万元成交，平台多收 6,000 元。最后一个参数是百分数，20 表示 20%。新业务沿用后四周的平均费率。未计成本、其他业务变化或用户未来复购。
 
-## 五、审稿
+## 六、审稿脚本
 
 ```sh
 python3 skills/analysis-writing/scripts/review.py case/draft.md
@@ -81,7 +95,7 @@ python3 skills/analysis-writing/scripts/review.py case/draft.md case/brief.md --
 
 普通提示返回 0。指定的保留项有缺失时返回 1。输入不合要求或读写失败时返回 2。
 
-## 六、反算收入持平需要多少成交额
+## 七、反算收入持平需要多少成交额
 
 [附加练习](case/practice.md)解释为什么同样缺 2.47 万元服务费，交给不同团队时成交目标不能相同。
 
@@ -91,7 +105,7 @@ python3 skills/business-charts/scripts/breakeven.py case/business.csv case/total
 
 去掉 `--plot threshold.png` 时只生成测算表，无需绘图库。输入格式和分解脚本完全相同。换成自己的数据时去掉 `--example`。收入已经超过去年时，需补金额为零。存在缺口但没有可用费率时，这一项留空。若要作图，使用八个完整周，两期均有收入，纵轴为同比 -10% 到 50% 范围以内的数据。
 
-## 七、检查安装
+## 八、运行测试套件
 
 ```sh
 python3 -m unittest discover -s tests -v
